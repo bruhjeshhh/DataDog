@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mini Datadog — Final Phase Team Brief</title>
+<style>
+@page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+body { font-family: "Liberation Sans", Arial, sans-serif; font-size: 10.5pt; line-height: 1.38; color: #1b2433; }
+h1 { font-size: 22pt; color: #12315f; margin: 0 0 4pt 0; }
+h2 { font-size: 13pt; color: #12315f; margin: 0 0 6pt 0; border-bottom: 2pt solid #2f6fbf; padding-bottom: 3pt; }
+h3 { font-size: 11pt; color: #1b4f8a; margin: 10pt 0 4pt 0; }
+p { margin: 4pt 0 7pt 0; }
+ul { margin: 4pt 0 8pt 0; padding-left: 18pt; }
+li { margin: 2pt 0; }
+table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt 0; font-size: 9pt; }
+th { background: #12315f; color: #ffffff; text-align: left; padding: 5pt 6pt; }
+td { border: 1px solid #c3ccd9; padding: 4pt 6pt; vertical-align: top; }
+tr:nth-child(even) td { background: #f1f5fa; }
+.meta { color: #53627a; font-size: 9.5pt; }
+.tag { background: #e8f0fb; border-left: 3pt solid #2f6fbf; padding: 6pt 8pt; margin: 8pt 0; }
+.warn { background: #fff3e0; border-left: 3pt solid #e08a1e; padding: 6pt 8pt; margin: 8pt 0; }
+.page { page-break-before: always; }
+code { font-family: "Liberation Mono", monospace; font-size: 9pt; background: #eef1f5; padding: 0 2pt; }
+.small { font-size: 9pt; color: #53627a; }
+</style>
+</head>
+<body>
+
+<h1>Final Phase — Team Brief</h1>
+<p class="meta"><b>Project:</b> Mini Datadog (Final Year Engineering Project) &nbsp;|&nbsp;
+<b>To:</b> Rahul Agarwal, Diya Garg, Dev Vyawahare, S. Darsan, Brajesh Mohanty &nbsp;|&nbsp;
+<b>From:</b> Project lead / team coordination &nbsp;|&nbsp; <b>Phase:</b> Phase II, final submission</p>
+
+<div class="tag"><b>This is the last phase. We finish here.</b> There is no later phase to defer work into. Every
+item in this brief is a deliverable or an explicitly declared limitation. Nothing is "Phase 3" any more.</div>
+
+<h2>1. Where we are</h2>
+<p>Phase 1 is frozen and working: the four-service chain and load generator, Prometheus and the Metrics API,
+JSONL logs shipped into Elasticsearch with search, the eBPF collector and Topology API, the Platform API as the
+single browser entry point, and a dashboard with Overview, Metrics, Logs, Network and fault controls. We proved
+one injected fault is visible in independent signals. The contract is v1.0.0 and the demo runs on one command.</p>
+<p>What is missing is the point of the final system: <b>automatic detection and one correlated incident</b>. A
+human currently joins the dots. By the end of this phase the system must do it, show it, and prove it with
+measured numbers.</p>
+
+<h2>2. What must be true when we finish</h2>
+<ul>
+<li>An anomaly detector runs continuously over 4 services × 5 metrics with a documented baseline and threshold method.</li>
+<li>Correlation turns an anomaly into an Incident with log, network and topology evidence, and names the <b>root cause</b>.</li>
+<li>The dashboard has full navigation including incident list and detail, all driven by live APIs.</li>
+<li>Topology survives a restart; eBPF reports kernel errno where possible; collector overhead is measured.</li>
+<li>One command starts everything on a clean clone; Docker Compose and a verified Kubernetes path both work.</li>
+<li>A repeatable experiment harness produces detection latency, precision/recall, false positives, API p95 and resource numbers.</li>
+<li>CI runs all tests on every PR; the final report contains algorithms, results, limitations and future scope.</li>
+</ul>
+<p><b>Out of scope — future scope in the report, not promises:</b> multi-node deployment, auth/TLS, alert
+notifications, long-term retention tiers, ML-based detection.</p>
+
+<h2>3. Your assignment</h2>
+<table>
+<tr><th style="width:12%">Member</th><th style="width:25%">You own</th><th style="width:40%">Deliver in this phase</th><th style="width:23%">Done when</th></tr>
+<tr>
+<td><b>Rahul</b></td>
+<td>Metrics pipeline, Metrics API (:9001), Prometheus</td>
+<td>Gap policy (skip, never zero-fill), baseline-friendly queries, retry/backoff, readiness in <code>/health</code>, API latency benchmarks, CPU/RSS numbers.</td>
+<td>Detector baseline queries return <code>null</code> for gaps; Prometheus down is <code>degraded</code>; benchmark numbers in the report.</td>
+</tr>
+<tr>
+<td><b>Dev</b></td>
+<td>Services, fault injection, anomaly detector (:9004)</td>
+<td>Robust median/MAD z-score, 3 consecutive breaches, 300 s cooldown, severity mapping, paged <code>/anomalies</code>, push to correlation, threshold tuning, experiment harness with Rahul/Darsan.</td>
+<td>Latency/error/refusal each produce an anomaly; clean 10-min baseline produces none; thresholds justified.</td>
+</tr>
+<tr>
+<td><b>Diya</b></td>
+<td>Logs, Logs API (:9002), correlation (:9005)</td>
+<td>Server-side <code>request_id</code> + <code>fields.*</code> search, correlation scoring over logs/network/topology, dependency-graph root-cause ranking, dedupe, OPEN→RESOLVED lifecycle, window/weight tuning.</td>
+<td>Payments fault → incident with payments evidence and <code>suspected_services[0] = payments</code>; duplicates collapse; incidents resolve.</td>
+</tr>
+<tr>
+<td><b>Brajesh</b></td>
+<td>eBPF agent, Topology API (:9003)</td>
+<td>Persist edges/recent events, kernel errno classification with timing heuristic as fallback, registry mapping rules, agent CPU/RSS CSV, K8s DaemonSet.</td>
+<td>Topology survives restart; ECONNREFUSED vs ETIMEDOUT correct; overhead number in the report; DaemonSet verified or documented.</td>
+</tr>
+<tr>
+<td><b>Darsan</b></td>
+<td>Contracts, Platform API (:9000), dashboard, Docker/K8s, CI, report integration</td>
+<td>Incident list/detail + full navigation, contract v1.1.0 (additive), Incident fixture, smoke extension, Compose + K8s manifests, CI pipeline, results exporter.</td>
+<td>Supervisor sees an incident appear without a terminal; <code>make demo</code> and <code>make smoke</code> green; CI green; K8s decision recorded.</td>
+</tr>
+<tr>
+<td><b>All five</b></td>
+<td>Evaluation, report, viva</td>
+<td>Run 5 scenarios × 5 repetitions, write your module section, review the full report, rehearse the demo three times with a backup recording.</td>
+<td>Results table and plots in the report; viva runs baseline + failure end to end.</td>
+</tr>
+</table>
+
+<h2 class="page">4. Rules we do not break</h2>
+<ol>
+<li><b>One contract.</b> Every service imports <code>minidd_contracts.models</code>. Delete the local mirrors and stubs.
+No field invented in a component. Contract changes are additive, v1.1.0, and need all five approvals.</li>
+<li><b>Every backend</b> exposes <code>GET /health</code>, returns <code>ErrorResponse</code> on non-2xx, uses UTC
+ISO-8601 timestamps with <code>Z</code>, and supports <code>MOCK</code> mode.</li>
+<li><b>No unreviewed merges.</b> Small PRs, CI green, one approving reviewer who does not own the folder.</li>
+<li><b>Every PR</b> that touches an API also updates its contract test and <code>smoke.py</code> if it changes a
+response shape. CI and <code>make smoke</code> are the referees, not the demo.</li>
+<li><b>Label the source.</b> Network events are real eBPF or the labelled simulator — never present one as the other.</li>
+<li><b>If blocked, say it.</b> Do not work around the contract or invent a field. Raise it in standup and open an issue.</li>
+</ol>
+
+<h2>5. Week by week</h2>
+<table>
+<tr><th style="width:10%">Week</th><th style="width:26%">Checkpoint</th><th style="width:64%">What each of you is doing</th></tr>
+<tr><td><b>W1</b></td><td>C0 hardening</td><td>All: CI, remove duplicate DTOs, service/Platform tests. Diya: log search filters. Darsan: contract v1.1.0 + Incident fixture. <b>Gate:</b> CI green.</td></tr>
+<tr><td><b>W2</b></td><td>C1 detector v1</td><td>Dev: detector + push. Rahul: gap/baseline queries. Darsan: incident UI shell. <b>Gate:</b> fault → anomaly JSON.</td></tr>
+<tr><td><b>W3</b></td><td>C2 correlation v1</td><td>Diya: correlation + incident. Brajesh: network evidence. Dev: early tuning. <b>Gate:</b> anomaly → incident live.</td></tr>
+<tr><td><b>W4</b></td><td>C3 dashboard + Compose</td><td>Darsan: incident list/detail, navigation, new services in Compose, smoke extension. Brajesh: topology persistence. <b>Gate:</b> demo + smoke green.</td></tr>
+<tr><td><b>W5</b></td><td>C4 eBPF + Kubernetes</td><td>Brajesh: errno classification + overhead + DaemonSet. Darsan: K8s manifests. <b>Gate:</b> graph survives restart; K8s decision recorded.</td></tr>
+<tr><td><b>W6</b></td><td>C5 experiments</td><td>Dev + Darsan: harness; Diya: ranking/window tuning; Rahul: benchmarks; all: run 5×5. <b>Gate:</b> clean baseline, results table.</td></tr>
+<tr><td><b>W7</b></td><td>C6 report</td><td>Each member writes their module section; Darsan assembles results and screenshots. <b>Gate:</b> full draft reviewed.</td></tr>
+<tr><td><b>W8</b></td><td>C7 freeze + viva</td><td>All: feature freeze, tag <code>final</code>, rehearse 3×, backup recording. <b>Gate:</b> end-to-end viva demo.</td></tr>
+</table>
+<p class="small">Critical path: W1 contracts → W2 detector → W3 correlation → W4 UI → W6 experiments → W7–W8 report/viva.
+Kubernetes and eBPF hardening run in parallel; they must not block the critical path.</p>
+
+<h2>6. Fixes from the Phase 1 review (required, not optional)</h2>
+<table>
+<tr><th style="width:44%">Gap</th><th style="width:44%">Fix</th><th style="width:12%">Owner</th></tr>
+<tr><td>No CI despite the contract-test rule</td><td>GitHub Actions: Python matrix, Go tests, contract generation check, Compose config</td><td>Darsan</td></tr>
+<tr><td>No unit tests for services or Platform API</td><td><code>pytest</code> for fault state, request-id propagation, proxy/503 mapping</td><td>Dev, Darsan</td></tr>
+<tr><td>Three copies of the DTOs</td><td>Import the single contract package; delete mirrors and stubs</td><td>Dev, Rahul, Diya</td></tr>
+<tr><td>Log search only on <code>message</code>; trace filter is client-side over ~45 s</td><td>Server-side <code>request_id</code> and <code>fields.*</code> search; dashboard uses the API</td><td>Diya</td></tr>
+<tr><td>Metric gaps could become false zeros</td><td>Detector skips low-sample windows; records <code>missing_data</code></td><td>Rahul, Dev</td></tr>
+<tr><td>No Incident fixture</td><td>Full golden incident in <code>fixtures.json</code></td><td>Darsan, Diya</td></tr>
+<tr><td>Topology cleared on restart</td><td>Persist edge summary + recent events</td><td>Brajesh</td></tr>
+<tr><td>Refused/timeout by timing heuristic</td><td>Read kernel errno; keep heuristic as documented fallback</td><td>Brajesh</td></tr>
+<tr><td>Dashboard is one 144-line HTML file</td><td>Modularise and add incident views; <b>do not</b> rewrite framework this late</td><td>Darsan</td></tr>
+</table>
+
+<h2 class="page">7. How we prove it</h2>
+<p><b>Scenarios (5 repetitions each):</b> payments latency +800 ms / 60 s; payments 50% errors / 60 s; payments
+listener refused / 45 s; traffic surge 5→20 rps (must not false-alarm); recovery (incident must resolve).</p>
+<p><b>Measurements to report:</b> anomaly detection latency (p50/p95), incident construction latency,
+precision/recall/F1 against labelled windows, false positives per hour on clean baseline, % incidents with log +
+network evidence, root-cause top-1 accuracy, API p95, CPU/RSS of detector/correlator/agent/Prometheus/ES.</p>
+<p><b>Ablation:</b> robust median/MAD vs plain z-score; correlation with vs without topology-based root-cause
+ranking. This is what makes the final report engineering work rather than a demo write-up.</p>
+
+<h2>8. Final demo order (10–12 minutes)</h2>
+<ol>
+<li>Slide: delivered vs future scope.</li>
+<li>Baseline: Overview, Metrics, Logs, Network — no incidents.</li>
+<li>Inject latency → anomaly with z-score, baseline mean/std, severity.</li>
+<li>Incidents list → new incident with root cause = payments.</li>
+<li>Incident detail → logs, <code>orders→payments</code> network evidence, topology, ranked suspects.</li>
+<li>Connection refusal → <code>CONNECT_FAILED</code>, then restore → incident RESOLVED.</li>
+<li>Traffic surge → no false anomaly (or the documented behaviour).</li>
+<li>Results table: detection latency, precision/recall, false positives, p95, overhead.</li>
+<li>Kubernetes evidence (cluster output or recorded dry-run walkthrough).</li>
+<li><code>git log</code>, CI run, report; state future scope explicitly.</li>
+</ol>
+<div class="warn"><b>Backup:</b> recorded run plus captured anomaly/incident JSON. If the kernel agent cannot run
+live, switch to <code>netmon-sim</code> and say so out loud.</div>
+
+<h2>9. Closing</h2>
+<p>We already have a working observability stack; the final phase turns it into a system that finds and explains
+faults on its own, with numbers to back the claim. Keep the contract sacred, keep CI green, and keep the demo
+honest about what is real. If you are blocked, raise it early — the interfaces are fixed, so one member's work
+should never silently break another's.</p>
+<p class="small">Full detail: <code>03_PHASE2_PLAN.md</code>. Contract: <code>02_CONTRACTS.md</code>. Phase 1 evidence:
+<code>01_PLAN_AND_DEMO.md</code>, <code>demo/DEMO.md</code>, <code>docs/members/</code>.</p>
+
+</body>
+</html>
